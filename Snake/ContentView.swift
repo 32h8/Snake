@@ -10,18 +10,54 @@ import SwiftUI
 struct ContentView: View {
 
     @StateObject private var boardModel = BoardModel(rows: 20, cols: 10)
-
+    @Environment(\.scenePhase) private var scenePhase
+    
     var body: some View {
         VStack {
             BoardView(model: boardModel)
-            directionButtons
-                .padding(.top)
+            VStack {
+                directionButtons
+                    .padding(.top)
+                if boardModel.paused {
+                    resumeButton
+                } else {
+                    pauseButton
+                }
+            }
         }
         .onAppear {
-            boardModel.startTimer()
+            boardModel.resume()
+        }
+        .onChange(of: scenePhase) { newPhase in
+            if newPhase == .inactive {
+                print("Inactive")
+                boardModel.pause()
+            } else if newPhase == .active {
+                print("Active")
+            } else if newPhase == .background {
+                print("Background")
+            }
         }
     }
-
+    
+    var pauseButton: some View {
+        Button {
+            boardModel.pause()
+        } label: {
+            Image(systemName: "pause.fill")
+        }
+        .font(.largeTitle)
+    }
+    
+    var resumeButton: some View {
+        Button {
+            boardModel.resume()
+        } label: {
+            Image(systemName: "play.fill")
+        }
+        .font(.largeTitle)
+    }
+    
     var directionButtons: some View {
         HStack {
             Group {

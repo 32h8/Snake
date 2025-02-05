@@ -44,6 +44,8 @@ final class BoardModel: ObservableObject {
     private var cancellable: AnyCancellable?
     let moveInterval: TimeInterval = 0.5
     
+    @Published private(set) var paused = false
+    
     init(rows: Int, cols: Int) {
         self.rows = rows
         self.cols = cols
@@ -58,17 +60,27 @@ final class BoardModel: ObservableObject {
         grid.flatMap { $0 }
     }
     
-    func tearDownTimer() {
+    private func tearDownTimer() {
         cancellable = nil
     }
     
-    func startTimer() {
+    private func startTimer() {
         cancellable = Timer.publish(every: moveInterval, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
                 assert(Thread.isMainThread)
                 self?.move()
             }
+    }
+    
+    func pause() {
+        paused = true
+        tearDownTimer()
+    }
+    
+    func resume() {
+        paused = false
+        startTimer()
     }
 }
 
@@ -96,6 +108,7 @@ extension BoardModel {
     }
 
     func move() {
+        guard !paused else { return }
         let diff = currentDirection.diff
 
         let (r, c) = snakePos
