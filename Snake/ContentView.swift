@@ -14,12 +14,15 @@ struct ContentView: View {
     var body: some View {
         VStack {
             BoardView(model: boardModel)
-            buttons
+            directionButtons
                 .padding(.top)
+        }
+        .onAppear {
+            boardModel.startTimer()
         }
     }
 
-    var buttons: some View {
+    var directionButtons: some View {
         HStack {
             Group {
                 buttonLeft

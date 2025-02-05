@@ -5,6 +5,7 @@
 //  Created by Maciej Matyasik on 05/02/2025.
 //
 import SwiftUI
+import Combine
 
 enum Cell: Hashable, Identifiable {
     case empty(row: Int, col: Int)
@@ -40,7 +41,9 @@ final class BoardModel: ObservableObject {
     var snakePos: (row: Int, col: Int)
 
     private(set) var currentDirection: Direction = .up
-
+    private var cancellable: AnyCancellable?
+    let moveInterval: TimeInterval = 0.5
+    
     init(rows: Int, cols: Int) {
         self.rows = rows
         self.cols = cols
@@ -53,6 +56,19 @@ final class BoardModel: ObservableObject {
 
     var flatGrid: [Cell] {
         grid.flatMap { $0 }
+    }
+    
+    func tearDownTimer() {
+        cancellable = nil
+    }
+    
+    func startTimer() {
+        cancellable = Timer.publish(every: moveInterval, on: .main, in: .common)
+            .autoconnect()
+            .sink { [weak self] _ in
+                assert(Thread.isMainThread)
+                self?.move()
+            }
     }
 }
 
@@ -77,7 +93,6 @@ extension BoardModel {
 extension BoardModel {
     func changeDirectionTo(_ dir: Direction) {
         currentDirection = dir
-        move()  // TODO: remove and call by timer
     }
 
     func move() {
