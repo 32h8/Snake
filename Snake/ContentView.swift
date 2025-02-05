@@ -14,6 +14,7 @@ struct ContentView: View {
     
     var body: some View {
         VStack {
+            Text("score: \(boardModel.eatCount)")
             BoardView(model: boardModel)
             VStack {
                 directionButtons

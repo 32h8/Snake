@@ -40,6 +40,8 @@ struct BoardView: View {
                                 .minimumScaleFactor(0.5)
                                 .lineLimit(1)
                         }
+                case .food:
+                    foodCell
                 }
             }
         }
@@ -48,6 +50,17 @@ struct BoardView: View {
     var emptyCell: some View {
         Rectangle()
             .fill(.clear)
+            .frame(width: cellSize, height: cellSize)
+            .border(.green)
+            .transaction { transaction in
+                transaction.disablesAnimations = true
+                transaction.animation = .none
+            }
+    }
+
+    var foodCell: some View {
+        Rectangle()
+            .fill(.red)
             .frame(width: cellSize, height: cellSize)
             .border(.green)
             .transaction { transaction in

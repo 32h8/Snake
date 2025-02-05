@@ -4,12 +4,14 @@
 //
 //  Created by Maciej Matyasik on 05/02/2025.
 //
-import SwiftUI
+
 import Combine
+import SwiftUI
 
 enum Cell: Hashable, Identifiable {
     case empty(row: Int, col: Int)
     case snake(fragment: Int)
+    case food
 
     var id: Self {
         self
@@ -38,14 +40,15 @@ final class BoardModel: ObservableObject {
     let rows: Int
     let cols: Int
     @Published var grid: [[Cell]]
-    var snakePos: (row: Int, col: Int)
+    private(set) var snakePos: (row: Int, col: Int)
+    private(set) var eatCount = 0
 
     private(set) var currentDirection: Direction = .up
     private var cancellable: AnyCancellable?
     let moveInterval: TimeInterval = 0.5
-    
+
     @Published private(set) var paused = false
-    
+
     init(rows: Int, cols: Int) {
         self.rows = rows
         self.cols = cols
@@ -54,16 +57,20 @@ final class BoardModel: ObservableObject {
         let c = cols / 2
         snakePos = (r, c)
         grid[r][c] = .snake(fragment: 0)
+
+        guard placeFood() else {
+            fatalError("Cannot place food")
+        }
     }
 
     var flatGrid: [Cell] {
         grid.flatMap { $0 }
     }
-    
+
     private func tearDownTimer() {
         cancellable = nil
     }
-    
+
     private func startTimer() {
         cancellable = Timer.publish(every: moveInterval, on: .main, in: .common)
             .autoconnect()
@@ -74,15 +81,49 @@ final class BoardModel: ObservableObject {
                 }
             }
     }
-    
+
     func pause() {
         paused = true
         tearDownTimer()
     }
-    
+
     func resume() {
         paused = false
         startTimer()
+    }
+
+    private var emptyCellCount: Int {
+        var emptyCount = 0
+
+        for r in 0..<rows {
+            for c in 0..<cols {
+                if case .empty = grid[r][c] {
+                    emptyCount += 1
+                }
+            }
+        }
+        return emptyCount
+    }
+
+    func placeFood() -> Bool {
+        var emptyCount = emptyCellCount
+
+        guard emptyCount > 0 else { return false }
+        let foodAtCount = Int.random(in: 1...emptyCount)
+
+        emptyCount = 0
+        for r in 0..<rows {
+            for c in 0..<cols {
+                if case .empty = grid[r][c] {
+                    emptyCount += 1
+                    if emptyCount == foodAtCount {
+                        grid[r][c] = .food
+                        return true
+                    }
+                }
+            }
+        }
+        return false
     }
 }
 
@@ -126,7 +167,14 @@ extension BoardModel {
         let snake = grid[r][c]
         grid[r][c] = .empty(row: r, col: c)
 
+        let newPosContent = grid[newSnakePos.row][newSnakePos.col]
         grid[newSnakePos.row][newSnakePos.col] = snake
+        if case .food = newPosContent {
+            eatCount += 1
+            if !placeFood() {
+                fatalError("cannot place new food")
+            }
+        }
         snakePos = newSnakePos
     }
 }
