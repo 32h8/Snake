@@ -1,0 +1,62 @@
+//
+//  BoardView.swift
+//  Snake
+//
+//  Created by Maciej Matyasik on 05/02/2025.
+//
+
+import SwiftUI
+
+struct BoardView: View {
+    @ObservedObject var model: BoardModel
+
+    let cellSize: CGFloat = 22
+    let cellSpacing: CGFloat = 0
+
+    private func columns() -> [GridItem] {
+        let item = GridItem(.fixed(cellSize), spacing: cellSpacing)
+        return Array(repeating: item, count: model.cols)
+    }
+
+    var body: some View {
+        LazyVGrid(
+            columns: columns(),
+            alignment: .center,
+            spacing: cellSpacing
+        ) {
+            ForEach(model.flatGrid) { cell in
+                switch cell {
+                case .empty:
+                    emptyCell
+                case .snake(fragment: let frag):
+                    Rectangle()
+                        .fill(.yellow)
+                        .frame(width: cellSize, height: cellSize)
+                        .border(.green)
+                        .overlay {
+                            Text("\(frag)")
+                                .monospacedDigit()
+                                .scaledToFit()
+                                .minimumScaleFactor(0.5)
+                                .lineLimit(1)
+                        }
+                }
+            }
+        }
+    }
+
+    var emptyCell: some View {
+        Rectangle()
+            .fill(.clear)
+            .frame(width: cellSize, height: cellSize)
+            .border(.green)
+            .transaction { transaction in
+                transaction.disablesAnimations = true
+                transaction.animation = .none
+            }
+    }
+}
+
+#Preview {
+    BoardView(model: .previewModel())
+}
