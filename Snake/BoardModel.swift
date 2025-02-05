@@ -67,9 +67,11 @@ final class BoardModel: ObservableObject {
     private func startTimer() {
         cancellable = Timer.publish(every: moveInterval, on: .main, in: .common)
             .autoconnect()
-            .sink { [weak self] _ in
+            .sink { [weak self, moveInterval] _ in
                 assert(Thread.isMainThread)
-                self?.move()
+                withAnimation(.linear(duration: moveInterval)) {
+                    self?.move()
+                }
             }
     }
     
