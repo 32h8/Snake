@@ -18,8 +18,12 @@ struct ContentView: View {
             BoardView(model: boardModel)
                 .overlay {
                     if boardModel.gameOver {
+                        Color.red
+                            .opacity(0.3)
                         VStack {
                             Text("GAME OVER")
+                                .font(.title)
+                                .fontWeight(.bold)
                             restartButton
                                 .padding(.top)
                         }
