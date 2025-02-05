@@ -180,6 +180,15 @@ extension BoardModel {
 
 extension BoardModel {
     func changeDirectionTo(_ dir: Direction) {
+        // reject change to previous snake fragment
+        if let next = nextSnakePos(to: snakePos) {
+            let r = snakePos.row + dir.diff.row
+            let c = snakePos.col + dir.diff.col
+            if (r,c) == next {
+                // reject change
+                return
+            }
+        }
         currentDirection = dir
     }
 
