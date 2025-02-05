@@ -45,6 +45,12 @@ struct BoardView: View {
                 }
             }
         }
+        .fixedSize()
+        .padding(1)
+        .clipped()
+        .background {
+            Rectangle().stroke(.black, lineWidth: 3)
+        }
     }
 
     var emptyCell: some View {
