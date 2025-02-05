@@ -16,6 +16,15 @@ struct ContentView: View {
         VStack {
             Text("score: \(boardModel.eatCount)")
             BoardView(model: boardModel)
+                .overlay {
+                    if boardModel.gameOver {
+                        VStack {
+                            Text("GAME OVER")
+                            restartButton
+                                .padding(.top)
+                        }
+                    }
+                }
             VStack {
                 directionButtons
                     .padding(.top)
@@ -41,6 +50,15 @@ struct ContentView: View {
         }
     }
     
+    var restartButton: some View {
+        Button {
+            boardModel.restartGame()
+        } label: {
+            Label("Restart", systemImage: "repeat")
+        }
+        .font(.largeTitle)
+    }
+
     var pauseButton: some View {
         Button {
             boardModel.pause()

@@ -16,6 +16,14 @@ enum Cell: Hashable, Identifiable {
     var id: Self {
         self
     }
+
+    var grow: Cell {
+        if case let .snake(fragment: frag) = self {
+            return .snake(fragment: frag + 1)
+        } else {
+            fatalError("cell expected to contain snake")
+        }
+    }
 }
 
 enum Direction: CaseIterable, Equatable {
@@ -48,6 +56,7 @@ final class BoardModel: ObservableObject {
     let moveInterval: TimeInterval = 0.5
 
     @Published private(set) var paused = false
+    @Published private(set) var gameOver = false
 
     init(rows: Int, cols: Int) {
         self.rows = rows
@@ -83,12 +92,36 @@ final class BoardModel: ObservableObject {
     }
 
     func pause() {
+        guard !gameOver else { return }
         paused = true
         tearDownTimer()
     }
 
     func resume() {
+        guard !gameOver else { return }
         paused = false
+        startTimer()
+    }
+    
+    private func endGame() {
+        gameOver = true
+        tearDownTimer()
+    }
+    
+    func restartGame() {
+        paused = false
+        gameOver = false
+        eatCount = 0
+        
+        grid = Self.emptyGrid(rows: rows, cols: cols)
+        let r = rows / 2
+        let c = cols / 2
+        snakePos = (r, c)
+        grid[r][c] = .snake(fragment: 0)
+
+        guard placeFood() else {
+            fatalError("Cannot place food")
+        }
         startTimer()
     }
 
@@ -151,7 +184,7 @@ extension BoardModel {
     }
 
     func move() {
-        guard !paused else { return }
+        guard !paused && !gameOver else { return }
         let diff = currentDirection.diff
 
         let (r, c) = snakePos
@@ -163,18 +196,79 @@ extension BoardModel {
         else {
             return
         }
-
-        let snake = grid[r][c]
-        grid[r][c] = .empty(row: r, col: c)
-
+        
+        let snakeHead = grid[snakePos.row][snakePos.col]
         let newPosContent = grid[newSnakePos.row][newSnakePos.col]
-        grid[newSnakePos.row][newSnakePos.col] = snake
+        
         if case .food = newPosContent {
             eatCount += 1
+            grid[newSnakePos.row][newSnakePos.col] = snakeHead.grow
             if !placeFood() {
                 fatalError("cannot place new food")
             }
+        } else {
+            // move whole snake
+            if case Cell.snake(fragment: let frag) = newPosContent, frag != 0 {
+                // snake bites itself
+                // game over
+                endGame()
+                return
+            }
+            let snake = allSnakePos().map { (pos: $0, cell: grid[$0.row][$0.col]) }
+            
+            var targetPos = newSnakePos
+            for p in snake {
+                grid[targetPos.row][targetPos.col] = p.cell
+                targetPos = p.pos
+            }
+            let lastPos = snake.last!.pos
+            if lastPos != newSnakePos {
+                grid.makeEmpty(row: lastPos.row, col: lastPos.col)
+            }
         }
         snakePos = newSnakePos
+    }
+    
+    private func allSnakePos() -> [(row: Int, col: Int)] {
+        
+        var pos = snakePos
+        var allPos: [(row: Int, col: Int)] = [pos]
+        
+        while let next = nextSnakePos(to: pos) {
+            allPos.append(next)
+            pos = next
+        }
+        return allPos
+    }
+    
+    private func nextSnakePos(to pos: (row: Int, col: Int)) -> (row: Int, col: Int)? {
+        guard case let Cell.snake(fragment: frag) = grid[pos.row][pos.col] else { fatalError("expected snake at \(pos)") }
+        
+        if frag == 0 {
+            // this is the end of snake
+            return nil
+        }
+        
+        let diffs: [(row: Int, col: Int)] = [(-1, 0), (1, 0), (0, 1), (0, -1)]
+        for diff in diffs {
+            let r = pos.row + diff.row
+            let c = pos.col + diff.col
+            
+            if grid.indices.contains(r) && grid[r].indices.contains(c) {
+                if case let Cell.snake(fragment: frag2) = grid[r][c] {
+                    if frag2 == frag - 1 {
+                        return (r, c)
+                    }
+                }
+            }
+        }
+        return nil
+    }
+    
+}
+
+extension Array {
+    mutating func makeEmpty(row: Int, col: Int) where Self.Element == Array<Cell>  {
+        self[row][col] = .empty(row: row, col: col)
     }
 }
