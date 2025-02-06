@@ -182,8 +182,10 @@ extension BoardModel {
     func changeDirectionTo(_ dir: Direction) {
         // reject change to previous snake fragment
         if let next = nextSnakePos(to: snakePos) {
-            let r = snakePos.row + dir.diff.row
-            let c = snakePos.col + dir.diff.col
+            let (r, c) = wrapPosition(
+                row: snakePos.row + dir.diff.row,
+                col: snakePos.col + dir.diff.col
+            )
             if (r,c) == next {
                 // reject change
                 return
@@ -197,8 +199,10 @@ extension BoardModel {
         let diff = currentDirection.diff
 
         let (r, c) = snakePos
-        let newSnakePos = (row: r + diff.row, col: c + diff.col)
-
+        let newSnakePos = wrapPosition(
+            row: r + diff.row,
+            col: c + diff.col)
+        
         guard
             grid.indices.contains(newSnakePos.row)
                 && grid[newSnakePos.row].indices.contains(newSnakePos.col)
@@ -260,8 +264,9 @@ extension BoardModel {
         
         let diffs: [(row: Int, col: Int)] = [(-1, 0), (1, 0), (0, 1), (0, -1)]
         for diff in diffs {
-            let r = pos.row + diff.row
-            let c = pos.col + diff.col
+            let (r, c) = wrapPosition(
+                row: pos.row + diff.row,
+                col: pos.col + diff.col)
             
             if grid.indices.contains(r) && grid[r].indices.contains(c) {
                 if case let Cell.snake(fragment: frag2) = grid[r][c] {
@@ -274,6 +279,26 @@ extension BoardModel {
         return nil
     }
     
+    private func wrapPosition(row r: Int, col c: Int) -> (row: Int, col: Int) {
+        let r2: Int
+        if r == -1 {
+            r2 = rows - 1
+        } else if r == rows {
+            r2 = 0
+        } else {
+            r2 = r
+        }
+        
+        let c2: Int
+        if c == -1 {
+            c2 = cols - 1
+        } else if c == cols {
+            c2 = 0
+        } else {
+            c2 = c
+        }
+        return (r2, c2)
+    }
 }
 
 extension Array {
