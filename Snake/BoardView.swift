@@ -28,7 +28,7 @@ struct BoardView: View {
                 switch cell {
                 case .empty:
                     emptyCell
-                case .snake(fragment: let frag):
+                case .snake(fragment: let frag, _):
                     Rectangle()
                         .fill(.yellow)
                         .frame(width: cellSize, height: cellSize)

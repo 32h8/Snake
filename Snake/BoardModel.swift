@@ -10,7 +10,7 @@ import SwiftUI
 
 enum Cell: Hashable, Identifiable {
     case empty(row: Int, col: Int)
-    case snake(fragment: Int)
+    case snake(fragment: Int, wrapCount: Int)
     case food
 
     var id: Self {
@@ -18,8 +18,16 @@ enum Cell: Hashable, Identifiable {
     }
 
     var grow: Cell {
-        if case let .snake(fragment: frag) = self {
-            return .snake(fragment: frag + 1)
+        if case let .snake(fragment: frag, wrapCount: c) = self {
+            return .snake(fragment: frag + 1, wrapCount: c)
+        } else {
+            fatalError("cell expected to contain snake")
+        }
+    }
+    
+    mutating func bumpWrapCount() {
+        if case let .snake(fragment: frag, wrapCount: c) = self {
+            self = .snake(fragment: frag, wrapCount: c + 1)
         } else {
             fatalError("cell expected to contain snake")
         }
@@ -65,7 +73,7 @@ final class BoardModel: ObservableObject {
         let r = rows / 2
         let c = cols / 2
         snakePos = (r, c)
-        grid[r][c] = .snake(fragment: 0)
+        grid[r][c] = .snake(fragment: 0, wrapCount: 0)
 
         guard placeFood() else {
             fatalError("Cannot place food")
@@ -117,7 +125,7 @@ final class BoardModel: ObservableObject {
         let r = rows / 2
         let c = cols / 2
         snakePos = (r, c)
-        grid[r][c] = .snake(fragment: 0)
+        grid[r][c] = .snake(fragment: 0, wrapCount: 0)
 
         guard placeFood() else {
             fatalError("Cannot place food")
@@ -221,7 +229,7 @@ extension BoardModel {
             }
         } else {
             // move whole snake
-            if case Cell.snake(fragment: let frag) = newPosContent, frag != 0 {
+            if case Cell.snake(fragment: let frag, _) = newPosContent, frag != 0 {
                 // snake bites itself
                 // game over
                 endGame()
@@ -232,6 +240,9 @@ extension BoardModel {
             var targetPos = newSnakePos
             for p in snake {
                 grid[targetPos.row][targetPos.col] = p.cell
+                if !adjacent(p.pos, targetPos) {
+                    grid[targetPos.row][targetPos.col].bumpWrapCount()
+                }
                 targetPos = p.pos
             }
             let lastPos = snake.last!.pos
@@ -255,7 +266,7 @@ extension BoardModel {
     }
     
     private func nextSnakePos(to pos: (row: Int, col: Int)) -> (row: Int, col: Int)? {
-        guard case let Cell.snake(fragment: frag) = grid[pos.row][pos.col] else { fatalError("expected snake at \(pos)") }
+        guard case let Cell.snake(fragment: frag, _) = grid[pos.row][pos.col] else { fatalError("expected snake at \(pos)") }
         
         if frag == 0 {
             // this is the end of snake
@@ -269,7 +280,7 @@ extension BoardModel {
                 col: pos.col + diff.col)
             
             if grid.indices.contains(r) && grid[r].indices.contains(c) {
-                if case let Cell.snake(fragment: frag2) = grid[r][c] {
+                if case let Cell.snake(fragment: frag2, _) = grid[r][c] {
                     if frag2 == frag - 1 {
                         return (r, c)
                     }
@@ -298,6 +309,11 @@ extension BoardModel {
             c2 = c
         }
         return (r2, c2)
+    }
+    
+    private func adjacent(_ p1: (row: Int, col: Int), _ p2: (row: Int, col: Int)) -> Bool {
+        (p1.col == p2.col && (abs(p1.row - p2.row) == 1))
+        || (p1.row == p2.row && (abs(p1.col - p2.col) == 1))
     }
 }
 
