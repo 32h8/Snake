@@ -11,6 +11,7 @@ struct BoardView: View {
     @ObservedObject var model: BoardModel
 
     let animateSnake = true
+    let showFragmentNumbers = true
     let cellSize: CGFloat = 22
     let cellSpacing: CGFloat = 0
 
@@ -33,13 +34,14 @@ struct BoardView: View {
                     Rectangle()
                         .fill(.yellow)
                         .frame(width: cellSize, height: cellSize)
-                        .border(.green)
                         .overlay {
-                            Text("\(frag)")
-                                .monospacedDigit()
-                                .scaledToFit()
-                                .minimumScaleFactor(0.5)
-                                .lineLimit(1)
+                            if showFragmentNumbers {
+                                Text("\(frag)")
+                                    .monospacedDigit()
+                                    .scaledToFit()
+                                    .minimumScaleFactor(0.5)
+                                    .lineLimit(1)
+                            }
                         }
                         .transaction { transaction in
                             if !animateSnake {
@@ -64,7 +66,6 @@ struct BoardView: View {
         Rectangle()
             .fill(.clear)
             .frame(width: cellSize, height: cellSize)
-            .border(.green)
             .transaction { transaction in
                 transaction.disablesAnimations = true
                 transaction.animation = .none
@@ -75,7 +76,6 @@ struct BoardView: View {
         Rectangle()
             .fill(.red)
             .frame(width: cellSize, height: cellSize)
-            .border(.green)
             .transaction { transaction in
                 transaction.disablesAnimations = true
                 transaction.animation = .none
