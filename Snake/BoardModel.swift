@@ -83,6 +83,10 @@ final class BoardModel: ObservableObject {
     var flatGrid: [Cell] {
         grid.flatMap { $0 }
     }
+    
+    var fullBoard: Bool {
+        emptyCellCount == 0
+    }
 
     private func tearDownTimer() {
         cancellable = nil
@@ -225,7 +229,8 @@ extension BoardModel {
             eatCount += 1
             grid[newSnakePos.row][newSnakePos.col] = snakeHead.grow
             if !placeFood() {
-                fatalError("cannot place new food")
+                endGame()
+                return
             }
         } else {
             // move whole snake

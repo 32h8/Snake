@@ -24,6 +24,11 @@ struct ContentView: View {
                             Text("GAME OVER")
                                 .font(.title)
                                 .fontWeight(.bold)
+                            if boardModel.fullBoard {
+                                Text("full board")
+                                    .font(.title2)
+                                    .fontWeight(.bold)
+                            }
                             restartButton
                                 .padding(.top)
                         }
