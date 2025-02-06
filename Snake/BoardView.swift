@@ -10,6 +10,7 @@ import SwiftUI
 struct BoardView: View {
     @ObservedObject var model: BoardModel
 
+    let animateSnake = true
     let cellSize: CGFloat = 22
     let cellSpacing: CGFloat = 0
 
@@ -39,6 +40,12 @@ struct BoardView: View {
                                 .scaledToFit()
                                 .minimumScaleFactor(0.5)
                                 .lineLimit(1)
+                        }
+                        .transaction { transaction in
+                            if !animateSnake {
+                                transaction.disablesAnimations = true
+                                transaction.animation = .none
+                            }
                         }
                 case .food:
                     foodCell
