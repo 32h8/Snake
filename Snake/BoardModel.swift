@@ -18,8 +18,8 @@ enum Cell: Hashable, Identifiable {
     }
 
     var grow: Cell {
-        if case let .snake(fragment: frag, wrapCount: c) = self {
-            return .snake(fragment: frag + 1, wrapCount: c)
+        if case let .snake(fragment: frag, wrapCount: _) = self {
+            return .snake(fragment: frag + 1, wrapCount: 0)
         } else {
             fatalError("cell expected to contain snake")
         }
