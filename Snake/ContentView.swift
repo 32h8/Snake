@@ -95,6 +95,7 @@ struct ContentView: View {
                 buttonDown
             }
             .font(.largeTitle)
+            .padding(5)
         }
     }
 

@@ -11,7 +11,7 @@ struct BoardView: View {
     @ObservedObject var model: BoardModel
 
     let animateSnake = true
-    let showFragmentNumbers = true
+    let showFragmentNumbers = false
     let cellSize: CGFloat = 22
     let cellSpacing: CGFloat = 0
 
